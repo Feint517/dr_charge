@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:dr_charge/data/repositories/charging_station_repository.dart';
-import 'package:dr_charge/features/home/models/charging_station_model.dart';
+import 'package:dr_charge/features/home/models/shop_model.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:location/location.dart';
@@ -15,13 +15,20 @@ class MapController extends GetxController {
 
   final LatLng montrealPosition = LatLng(45.5017, -73.5673);
 
-  //* Observable list of charging stations
-  final chargingStations = <ChargingStationModel>[].obs;
-  final isLoadingStations = false.obs;
+  //* Observable list of shops
+  final shops = <ShopModel>[].obs;
+  final isLoadingShops = false.obs;
+  final shopMarkers = Rx<Set<Marker>>(<Marker>{});
 
-  //* Get markers from charging stations
-  Set<Marker> get chargingStationMarkers {
-    return chargingStations.map((station) => station.toMarker()).toSet();
+  //* Update markers when shops change
+  void _updateMarkers() {
+    final markers = <Marker>{};
+    for (final shop in shops) {
+      final marker = shop.toMarker();
+      markers.add(marker);
+    }
+    //* Update the observable set
+    shopMarkers.value = markers;
   }
 
   // Map style to hide POIs (schools, hospitals, etc.) and road names
@@ -126,20 +133,23 @@ class MapController extends GetxController {
   void onInit() {
     super.onInit();
     googleMapController = Completer<GoogleMapController>();
-    loadChargingStations();
+    //* Listen to shops changes and update markers
+    ever(shops, (_) => _updateMarkers());
+    loadShops();
   }
 
-  //* Load charging stations from repository
-  Future<void> loadChargingStations() async {
+  //* Load shops from repository
+  Future<void> loadShops() async {
     try {
-      isLoadingStations.value = true;
-      final stations = await chargingStationRepository.getChargingStations();
-      chargingStations.value = stations;
+      isLoadingShops.value = true;
+      final loadedShops = await chargingStationRepository.getShops();
+      shops.value = loadedShops;
+      _updateMarkers();
     } catch (e) {
       //* Handle error - could show snackbar or log
-      print('Error loading charging stations: $e');
+      print('Error loading shops: $e');
     } finally {
-      isLoadingStations.value = false;
+      isLoadingShops.value = false;
     }
   }
 

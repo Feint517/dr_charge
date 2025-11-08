@@ -1,5 +1,4 @@
 import 'package:dr_charge/core/common/widgets/appbar/appbar.dart';
-import 'package:dr_charge/core/utils/device/device_utility.dart';
 import 'package:dr_charge/features/home/controllers/map_controller.dart';
 import 'package:dr_charge/core/constants/sizes.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +14,7 @@ class HomeScreen extends GetView<MapController> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       extendBody: true,
-      appBar: CustomAppBar(title: const Text('Home')),
+      appBar: const CustomAppBar(),
       body: Obx(
         () => GoogleMap(
           style: controller.mapStyleWithoutPOIs,
@@ -36,14 +35,8 @@ class HomeScreen extends GetView<MapController> {
               controller.googleMapController.complete(mapController);
             }
           },
-          markers: controller.chargingStationMarkers,
+          markers: controller.shopMarkers.value,
         ),
-      ),
-      bottomNavigationBar: Padding(
-        padding: EdgeInsets.only(
-          bottom: DeviceUtils.getBottomNavigationBarHeight(),
-        ),
-        child: TextField(),
       ),
     );
   }

@@ -70,20 +70,14 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.3),
+                  color: Colors.black.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: title,
               ),
             )
           else
-            Text(
-              'Dr Charge',
-              style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            const Spacer(),
           IconButton(
             onPressed: () {},
             icon: const Icon(Iconsax.notification, color: Colors.white),
