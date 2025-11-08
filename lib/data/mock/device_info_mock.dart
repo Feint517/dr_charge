@@ -1,0 +1,173 @@
+import 'package:dr_charge/data/response/models/device_info_data_model.dart';
+import 'package:dr_charge/data/response/models/shop_model.dart';
+import 'package:dr_charge/data/response/models/cabinet_model.dart';
+import 'package:dr_charge/data/response/models/battery_model.dart';
+import 'package:dr_charge/data/response/models/price_strategy_model.dart';
+
+class DeviceInfoMock {
+  static DeviceInfoDataModel getDeviceInfo(String deviceId) {
+    //? Return different mock data based on deviceId
+    switch (deviceId) {
+      case 'shop_1':
+        return DeviceInfoDataModel(
+          shop: ShopModel(
+            id: 'shop_1',
+            name: 'Downtown Charging Hub',
+            address: '123 Main Street, Montreal, QC',
+            city: 'Montreal',
+            province: 'Quebec',
+            region: 'Montreal',
+            latitude: '45.5017',
+            longitude: '-73.5673',
+            priceMinute: '0.50',
+            dailyMaxPrice: 25.0,
+            openingTime: '24/7',
+            freeMinutes: 10,
+            icon: null,
+            content: 'Modern charging hub in downtown area',
+            price: 0.50,
+            deposit: 5.0,
+            logo: null,
+          ),
+          cabinet: CabinetModel(
+            ip: '192.168.1.101',
+            remark: 'Main cabinet',
+            type: 'Type A',
+            slots: 6,
+            qrCode: 'QR_SHOP_1',
+            online: true,
+            emptySlots: 3,
+            busySlots: 3,
+            id: 'cabinet_1',
+            shopId: 'shop_1',
+            signal: 'Strong',
+            posDeviceId: 'POS_001',
+          ),
+          batteries: [
+            BatteryModel(slotNum: 1, vol: 48.0, batteryId: 'battery_1_1'),
+            BatteryModel(slotNum: 2, vol: 48.0, batteryId: 'battery_1_2'),
+            BatteryModel(slotNum: 3, vol: 48.0, batteryId: 'battery_1_3'),
+          ],
+          priceStrategy: PriceStrategyModel(
+            depositAmount: 5.0,
+            priceMinute: 0.50,
+            autoRefund: 5,
+            timeoutAmount: 0.0,
+            timeoutDay: 0,
+            dailyMaxPrice: 25.0,
+            freeMinutes: 10,
+            currencySymbol: '\$',
+            price: 0.50,
+            name: 'Standard Pricing',
+            currency: 'CAD',
+            shopId: 'shop_1',
+          ),
+        );
+      case 'shop_2':
+        return DeviceInfoDataModel(
+          shop: ShopModel(
+            id: 'shop_2',
+            name: 'Old Port Station',
+            address: '456 Old Port Road, Montreal, QC',
+            city: 'Montreal',
+            province: 'Quebec',
+            region: 'Montreal',
+            latitude: '45.5088',
+            longitude: '-73.5542',
+            priceMinute: '0.45',
+            dailyMaxPrice: 20.0,
+            openingTime: '06:00-22:00',
+            freeMinutes: 15,
+            icon: null,
+            content: 'Charging station near Old Port',
+            price: 0.45,
+            deposit: 5.0,
+            logo: null,
+          ),
+          cabinet: CabinetModel(
+            ip: '192.168.1.102',
+            remark: 'Port cabinet',
+            type: 'Type A',
+            slots: 4,
+            qrCode: 'QR_SHOP_2',
+            online: true,
+            emptySlots: 2,
+            busySlots: 2,
+            id: 'cabinet_2',
+            shopId: 'shop_2',
+            signal: 'Medium',
+            posDeviceId: 'POS_002',
+          ),
+          batteries: [
+            BatteryModel(slotNum: 1, vol: 48.0, batteryId: 'battery_2_1'),
+            BatteryModel(slotNum: 2, vol: 48.0, batteryId: 'battery_2_2'),
+          ],
+          priceStrategy: PriceStrategyModel(
+            depositAmount: 5.0,
+            priceMinute: 0.45,
+            autoRefund: 5,
+            timeoutAmount: 0.0,
+            timeoutDay: 0,
+            dailyMaxPrice: 20.0,
+            freeMinutes: 15,
+            currencySymbol: '\$',
+            price: 0.45,
+            name: 'Standard Pricing',
+            currency: 'CAD',
+            shopId: 'shop_2',
+          ),
+        );
+      default:
+        return DeviceInfoDataModel(
+          shop: ShopModel(
+            id: deviceId,
+            name: 'Unknown Shop',
+            address: 'Address not available',
+            city: '',
+            province: '',
+            region: '',
+            latitude: '45.5017',
+            longitude: '-73.5673',
+            priceMinute: '0.50',
+            dailyMaxPrice: 25.0,
+            openingTime: null,
+            freeMinutes: 10,
+            icon: null,
+            content: null,
+            price: 0.50,
+            deposit: 5.0,
+            logo: null,
+          ),
+          cabinet: CabinetModel(
+            ip: '',
+            remark: '',
+            type: '',
+            slots: 0,
+            qrCode: '',
+            online: false,
+            emptySlots: 0,
+            busySlots: 0,
+            id: '',
+            shopId: deviceId,
+            signal: '',
+            posDeviceId: '',
+          ),
+          batteries: [],
+          priceStrategy: PriceStrategyModel(
+            depositAmount: 5.0,
+            priceMinute: 0.50,
+            autoRefund: 5,
+            timeoutAmount: 0.0,
+            timeoutDay: 0,
+            dailyMaxPrice: 25.0,
+            freeMinutes: 10,
+            currencySymbol: '\$',
+            price: 0.50,
+            name: 'Standard Pricing',
+            currency: 'CAD',
+            shopId: deviceId,
+          ),
+        );
+    }
+  }
+}

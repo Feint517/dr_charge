@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:dr_charge/data/repositories/charging_station_repository.dart';
-import 'package:dr_charge/features/home/models/shop_model.dart';
+import 'package:dr_charge/data/response/models/device_list_item_model.dart';
+import 'package:dr_charge/data/response/models/device_info_data_model.dart';
+import 'package:dr_charge/data/mock/device_info_mock.dart';
+import 'package:dr_charge/features/home/extensions/device_list_item_extensions.dart';
 import 'package:dr_charge/core/utils/services/location_service.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -15,8 +18,8 @@ class MapController extends GetxController {
 
   final LatLng montrealPosition = LatLng(45.5017, -73.5673);
 
-  //* Observable list of shops
-  final shops = <ShopModel>[].obs;
+  //* Observable list of device items
+  final deviceList = <DeviceListItemModel>[].obs;
   final isLoadingShops = false.obs;
   final shopMarkers = Rx<Set<Marker>>(<Marker>{});
 
@@ -26,15 +29,56 @@ class MapController extends GetxController {
   final Rx<bool> isFollowingUser = true.obs; // Auto-follow user by default
   final Rx<bool> isLocationTracking = false.obs;
 
-  //* Update markers when shops change
+  //* Bottom sheet observables
+  final Rx<DeviceInfoDataModel?> selectedDevice = Rx<DeviceInfoDataModel?>(
+    null,
+  );
+  final Rx<bool> isBottomSheetOpen = false.obs;
+  bool _isBottomSheetShowing = false;
+
+  //* Update markers when device list changes
   void _updateMarkers() {
     final markers = <Marker>{};
-    for (final shop in shops) {
-      final marker = shop.toMarker();
-      markers.add(marker);
+    for (final device in deviceList) {
+      final marker = device.toMarker();
+      if (marker != null) {
+        final updatedMarker = Marker(
+          markerId: marker.markerId,
+          position: marker.position,
+          icon: marker.icon,
+          infoWindow: marker.infoWindow,
+          onTap: () => onMarkerTap(device),
+        );
+        markers.add(updatedMarker);
+      }
     }
     //* Update the observable set
     shopMarkers.value = markers;
+  }
+
+  //* Handle marker tap
+  void onMarkerTap(DeviceListItemModel device) {
+    if (!_isBottomSheetShowing && device.shop?.id != null) {
+      //? Load device info (for now using mock, later will call API)
+      _loadDeviceInfo(device.shop!.id!);
+      isBottomSheetOpen.value = true;
+      _isBottomSheetShowing = true;
+    }
+  }
+
+  //* Load device info (mock for now, will be replaced with API call)
+  Future<void> _loadDeviceInfo(String deviceId) async {
+    //? TODO: Replace with actual API call
+    //? For now, use mock data
+    final deviceInfo = DeviceInfoMock.getDeviceInfo(deviceId);
+    selectedDevice.value = deviceInfo;
+  }
+
+  //* Close bottom sheet
+  void closeBottomSheet() {
+    selectedDevice.value = null;
+    isBottomSheetOpen.value = false;
+    _isBottomSheetShowing = false;
   }
 
   // Map style to hide POIs (schools, hospitals, etc.) and road names
@@ -139,8 +183,8 @@ class MapController extends GetxController {
   void onInit() {
     super.onInit();
     googleMapController = Completer<GoogleMapController>();
-    //* Listen to shops changes and update markers
-    ever(shops, (_) => _updateMarkers());
+    //* Listen to device list changes and update markers
+    ever(deviceList, (_) => _updateMarkers());
     //* Listen to location changes and update map
     ever(_locationService.currentLocation, (location) {
       if (location != null) {
@@ -161,16 +205,16 @@ class MapController extends GetxController {
     loadShops();
   }
 
-  //* Load shops from repository
+  //* Load device list from repository
   Future<void> loadShops() async {
     try {
       isLoadingShops.value = true;
-      final loadedShops = await chargingStationRepository.getShops();
-      shops.value = loadedShops;
+      final loadedDevices = await chargingStationRepository.getDeviceList();
+      deviceList.value = loadedDevices;
       _updateMarkers();
     } catch (e) {
       //* Handle error - could show snackbar or log
-      print('Error loading shops: $e');
+      print('Error loading device list: $e');
     } finally {
       isLoadingShops.value = false;
     }
