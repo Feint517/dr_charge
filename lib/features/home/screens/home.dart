@@ -23,10 +23,11 @@ class HomeScreen extends GetView<MapController> {
           mapToolbarEnabled: false,
           compassEnabled: true,
           myLocationButtonEnabled: false,
-          myLocationEnabled: true,
+          myLocationEnabled: controller.isLocationPermissionGranted.value,
           buildingsEnabled: false,
           initialCameraPosition: CameraPosition(
-            target: controller.montrealPosition,
+            target:
+                controller.userLocation.value ?? controller.montrealPosition,
             zoom: 13,
           ),
           onMapCreated: (GoogleMapController mapController) {
@@ -34,6 +35,8 @@ class HomeScreen extends GetView<MapController> {
             if (!controller.googleMapController.isCompleted) {
               controller.googleMapController.complete(mapController);
             }
+            // Initialize location service when map is created
+            controller.initializeLocation();
           },
           markers: controller.shopMarkers.value,
         ),

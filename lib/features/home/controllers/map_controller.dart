@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:dr_charge/data/repositories/charging_station_repository.dart';
 import 'package:dr_charge/features/home/models/shop_model.dart';
+import 'package:dr_charge/core/utils/services/location_service.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:location/location.dart';
 
 class MapController extends GetxController {
   Completer<GoogleMapController> googleMapController =
       Completer<GoogleMapController>();
 
-  final locationController = Location();
+  final LocationService _locationService = LocationService.instance;
   final chargingStationRepository = ChargingStationRepository();
 
   final LatLng montrealPosition = LatLng(45.5017, -73.5673);
@@ -19,6 +19,12 @@ class MapController extends GetxController {
   final shops = <ShopModel>[].obs;
   final isLoadingShops = false.obs;
   final shopMarkers = Rx<Set<Marker>>(<Marker>{});
+
+  //* Location observables
+  final Rx<LatLng?> userLocation = Rx<LatLng?>(null);
+  final Rx<bool> isLocationPermissionGranted = false.obs;
+  final Rx<bool> isFollowingUser = true.obs; // Auto-follow user by default
+  final Rx<bool> isLocationTracking = false.obs;
 
   //* Update markers when shops change
   void _updateMarkers() {
@@ -135,6 +141,23 @@ class MapController extends GetxController {
     googleMapController = Completer<GoogleMapController>();
     //* Listen to shops changes and update markers
     ever(shops, (_) => _updateMarkers());
+    //* Listen to location changes and update map
+    ever(_locationService.currentLocation, (location) {
+      if (location != null) {
+        userLocation.value = location;
+        if (isFollowingUser.value) {
+          centerMapOnUserLocation();
+        }
+      }
+    });
+    //* Listen to permission changes
+    ever(_locationService.hasPermission, (hasPermission) {
+      isLocationPermissionGranted.value = hasPermission;
+    });
+    //* Listen to tracking status changes
+    ever(_locationService.isTracking, (isTracking) {
+      isLocationTracking.value = isTracking;
+    });
     loadShops();
   }
 
@@ -155,28 +178,63 @@ class MapController extends GetxController {
 
   @override
   void onClose() {
+    stopLocationTracking();
     if (googleMapController.isCompleted) {
       googleMapController.future.then((controller) => controller.dispose());
     }
     super.onClose();
   }
 
-  Future<void> getLocationUpdates() async {
-    bool serviceEnabled;
-    PermissionStatus permissionGranted;
-
-    serviceEnabled = await locationController.serviceEnabled();
-    if (serviceEnabled) {
-      serviceEnabled = await locationController.requestService();
-    } else {
-      return;
-    }
-    permissionGranted = await locationController.hasPermission();
-    if (permissionGranted == PermissionStatus.denied) {
-      permissionGranted = await locationController.requestPermission();
-      if (permissionGranted != PermissionStatus.granted) {
-        return;
+  /// Initialize location service and request permissions
+  Future<void> initializeLocation() async {
+    final initialized = await _locationService.initialize();
+    if (initialized) {
+      isLocationPermissionGranted.value = true;
+      // Start continuous tracking first to ensure location updates are flowing
+      await startLocationTracking();
+      // Get initial location
+      final location = await _locationService.getCurrentLocation();
+      if (location != null) {
+        userLocation.value = location;
+        // Center map on user location
+        await centerMapOnUserLocation();
       }
+    } else {
+      isLocationPermissionGranted.value = false;
+    }
+  }
+
+  /// Center map on user's current location
+  Future<void> centerMapOnUserLocation() async {
+    final location =
+        userLocation.value ?? await _locationService.getCurrentLocation();
+    if (location != null && googleMapController.isCompleted) {
+      final controller = await googleMapController.future;
+      await controller.animateCamera(
+        CameraUpdate.newLatLngZoom(location, 15.0),
+      );
+    }
+  }
+
+  /// Start continuous location tracking
+  Future<void> startLocationTracking() async {
+    await _locationService.startLocationUpdates(
+      distanceFilter: 10.0, // Update every 10 meters
+      interval: 1000, // Update every 1 second
+    );
+  }
+
+  /// Stop location tracking
+  void stopLocationTracking() {
+    _locationService.stopLocationUpdates();
+    isFollowingUser.value = false;
+  }
+
+  /// Toggle following user location
+  void toggleFollowUser() {
+    isFollowingUser.value = !isFollowingUser.value;
+    if (isFollowingUser.value && userLocation.value != null) {
+      centerMapOnUserLocation();
     }
   }
 }
