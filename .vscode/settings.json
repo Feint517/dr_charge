@@ -1,0 +1,14 @@
+{
+  "files.exclude": {
+    "**/*.freezed.dart": true,
+    "**/*.g.dart": true
+  },
+  "search.exclude": {
+    "**/*.freezed.dart": true,
+    "**/*.g.dart": true
+  },
+  "files.watcherExclude": {
+    "**/*.freezed.dart": true,
+    "**/*.g.dart": true
+  }
+}
