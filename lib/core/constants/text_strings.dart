@@ -1,15 +1,15 @@
 class TTexts {
   //* on boarding text
-  static const String onBoardingTitle1 = "Choose your product";
-  static const String onBoardingTitle2 = "Select payment method";
-  static const String onBoardingTitle3 = "Deliver at your doorstep";
+  static const String onBoardingTitle1 = "Find Charging Stations";
+  static const String onBoardingTitle2 = "Rent Batteries Easily";
+  static const String onBoardingTitle3 = "Stay Powered On The Go";
 
   static const String onBoardingSubTitle1 =
-      "Welcome to a world of limitless choices, your perfect product awaits";
+      "Discover nearby battery charging stations on an interactive map. See real-time availability and find the perfect spot for your needs";
   static const String onBoardingSubTitle2 =
-      "For semless transactions, choose your preferred payment method";
+      "Rent a battery in seconds with our seamless process. Check availability, pricing, and reserve your battery with just a few taps";
   static const String onBoardingSubTitle3 =
-      "From our door to yours, enjoy the convenience of home delivery";
+      "Never run out of power again. Access charging stations 24/7 and keep your devices charged wherever you go";
 
   //* authentication Forum text
   static const String firstName = "First Name";

@@ -33,11 +33,11 @@ class SignupScreen extends StatelessWidget {
               const Gap(TSizes.spaceBtwSections),
 
               //* divider
-              FormDivider(dividerText: TTexts.orSignUpWith.capitalize!),
-              const Gap(TSizes.spaceBtwSections),
+              // FormDivider(dividerText: TTexts.orSignUpWith.capitalize!),
+              // const Gap(TSizes.spaceBtwSections),
 
               //* social buttons
-              const SocialButtons(),
+              // const SocialButtons(),
             ],
           ),
         ),

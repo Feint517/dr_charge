@@ -3,6 +3,7 @@ import 'package:dr_charge/core/constants/image_strings.dart';
 import 'package:dr_charge/core/constants/sizes.dart';
 import 'package:dr_charge/core/constants/text_strings.dart';
 import 'package:dr_charge/core/utils/helpers/helper_functions.dart';
+import 'package:dr_charge/features/home/screens/home.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
@@ -70,7 +71,7 @@ class VerifyEmailScreen extends StatelessWidget {
                 width: double.infinity,
                 child: ElevatedButton(
                   // onPressed: () => controller.checkEmailVerificationStatus(),
-                  onPressed: () {},
+                  onPressed: () => Get.to(() => const HomeScreen()),
                   child: const Text(TTexts.sayContinue),
                 ),
               ),

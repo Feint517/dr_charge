@@ -47,13 +47,13 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                   height: 48,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: TColors.secondary.withOpacity(0.3),
+                    color: TColors.secondary.withValues(alpha: 0.3),
                     border: Border.all(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha: 0.2),
                       width: 1,
                     ),
                   ),
-                  child: const Icon(Iconsax.car, color: Colors.white),
+                  child: const Icon(Iconsax.user, color: Colors.white),
                 ),
               ),
             ),

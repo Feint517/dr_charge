@@ -31,6 +31,7 @@ dependencies:
   location: ^8.0.1
   permission_handler: ^12.0.1
   freezed: ^3.2.3
+  flutter_launcher_icons: ^0.14.4
 
 dev_dependencies:
   flutter_test:
@@ -43,8 +44,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/animations/
     - assets/images/
-    - assets/icons/
     - assets/logos/
     - assets/lottie/on_boarding_animations/
     - assets/lottie/misc/

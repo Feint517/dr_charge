@@ -22,7 +22,7 @@ class OnBoardingDotNavigation extends GetView<OnBoardingController> {
         onDotClicked: controller.dotNavigationClick,
         count: 2,
         effect: ExpandingDotsEffect(
-          activeDotColor: dark ? TColors.light : TColors.dark,
+          activeDotColor: dark ? TColors.primary : TColors.dark,
           dotHeight: 6,
         ),
       ),

@@ -12,12 +12,12 @@ class SignupController extends GetxController {
   //* variables
   final privacyPolicy = true.obs;
   final hidePassword = true.obs;
-  final firstName = TextEditingController();
-  final lastName = TextEditingController();
-  final userName = TextEditingController();
-  final email = TextEditingController();
-  final phoneNumber = TextEditingController();
-  final password = TextEditingController();
+  final firstName = TextEditingController(text: 'test');
+  final lastName = TextEditingController(text: 'test');
+  final userName = TextEditingController(text: 'test');
+  final email = TextEditingController(text: 'test@test.com');
+  final phoneNumber = TextEditingController(text: '1234567890');
+  final password = TextEditingController(text: 'test123Haha£@');
   GlobalKey<FormState> signupFormKey =
       GlobalKey<FormState>(); //? form key for form validation
 
